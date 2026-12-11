@@ -256,23 +256,7 @@
       box-shadow: inset 0 3px 0 var(--accent);
     }
 
-    /* ЕСКД-подобный штамп внизу */
-    .stamp-grid {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      border: 1.5px solid var(--line);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      background: var(--surface);
-    }
-    .stamp-cell {
-      padding: 6px 8px;
-      border-right: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-    .stamp-cell:nth-child(2n) { border-right: none; }
-    .stamp-cell:nth-last-child(-n+2) { border-bottom: none; }
-  </style>
+     </style>
 </head>
 <body>
 
@@ -483,29 +467,6 @@
       </div>
     </section>
 
-    <!-- ОСНОВНАЯ НАДПИСЬ / ШТАМП ВНИЗУ СТРАНИЦЫ -->
-    <footer style="margin-top: 6px;">
-      <div class="stamp-grid">
-        <div class="stamp-cell">
-          <div style="color: var(--ink-muted);">ШИФР ДОКУМЕНТА</div>
-          <strong style="font-size: 11px;">МД-PWA-01.2026</strong>
-        </div>
-        <div class="stamp-cell">
-          <div style="color: var(--ink-muted);">ГОРОД</div>
-          <strong style="font-size: 11px;">МАГНИТОГОРСК</strong>
-        </div>
-        <div class="stamp-cell">
-          <div style="color: var(--ink-muted);">НАИМЕНОВАНИЕ</div>
-          <strong style="font-size: 11px;">MR. ДЕТАЛЬКИН</strong>
-        </div>
-        <div class="stamp-cell">
-          <div style="color: var(--ink-muted);">РЕЖИМ ЧЕРТЕЖА</div>
-          <strong id="stampTheme" style="font-size: 11px;">МИЛЛИМЕТРОВКА</strong>
-        </div>
-      </div>
-    </footer>
-  </main>
-
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
@@ -540,7 +501,6 @@
 
   document.getElementById("themeIcon").textContent = isBlueprint ? "☀️" : "🌙";
   document.getElementById("themeLabel").textContent = isBlueprint ? "СВЕТЛО" : "ТЕМНО";
-  document.getElementById("stampTheme").textContent = isBlueprint ? "ТЕМНО" : "СВЕТЛО";
   document.getElementById("metaThemeColor").setAttribute("content", isBlueprint ? "#09192e" : "#f4efe6");
 }
 
