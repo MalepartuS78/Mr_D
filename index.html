@@ -493,7 +493,6 @@
       applyTheme(saved);
     })();
 
-    // Локальные демо-данные на случай отсутствия сети или пустой таблицы
     const demoRepairs = {
       "1045": {
         device: "Стиральная машина LG F1096",
@@ -529,7 +528,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // Загрузка данных компании и каталога из Google Таблицы
     async function loadRemoteData() {
       if (!GOOGLE_SCRIPT_URL) return;
       try {
@@ -578,7 +576,6 @@
       if (c.max_url) document.getElementById("infoMaxLink").href = c.max_url;
     }
 
-    // 1. Проверка статуса ремонта
     async function checkStatus() {
       const id = document.getElementById("orderInput").value.trim();
       if (!id) {
@@ -634,13 +631,48 @@
       btn.disabled = true;
     }
 
-    // 2. Превью и отправка фото / видео поломки
     let mediaBase64 = "";
     let mediaMimeType = "";
     let mediaKind = "";
     const MAX_MEDIA_BYTES = 15 * 1024 * 1024;
 
-    function previewMedia(event) {
+    function compressImageFile(file, maxSide = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width >= height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve({
+              previewUrl: dataUrl,
+              base64: dataUrl.split(",")[1] || "",
+              mimeType: "image/jpeg"
+            });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function previewMedia(event) {
       const file = event.target.files[0];
       if (!file) return;
 
@@ -655,25 +687,28 @@
       img.style.display = "none";
       vid.style.display = "none";
 
-      mediaMimeType = file.type || "application/octet-stream";
       mediaKind = file.type.startsWith("video/") ? "video" : "image";
 
-      const url = URL.createObjectURL(file);
       if (mediaKind === "video") {
+        mediaMimeType = file.type || "video/mp4";
+        const url = URL.createObjectURL(file);
         vid.src = url;
         vid.style.display = "block";
-      } else {
-        img.src = url;
-        img.style.display = "block";
-      }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        mediaBase64 = String(e.target.result || "").split(",")[1] || "";
-        document.getElementById("mediaLabel").textContent =
-          `Прикреплено (${mediaKind === "video" ? "видео" : "фото"}): ${file.name}`;
-      };
-      reader.readAsDataURL(file);
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          mediaBase64 = String(e.target.result || "").split(",")[1] || "";
+          document.getElementById("mediaLabel").textContent = `Прикреплено (видео): ${file.name}`;
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const compressed = await compressImageFile(file);
+        mediaBase64 = compressed.base64;
+        mediaMimeType = compressed.mimeType;
+        img.src = compressed.previewUrl;
+        img.style.display = "block";
+        document.getElementById("mediaLabel").textContent = `Прикреплено (фото): ${file.name}`;
+      }
     }
 
     async function submitRequest(e) {
@@ -695,6 +730,7 @@
         if (GOOGLE_SCRIPT_URL) {
           await fetch(GOOGLE_SCRIPT_URL, {
             method: "POST",
+            mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload)
           });
@@ -718,7 +754,6 @@
       }
     }
 
-    // 3. Рендер и поиск по каталогу
     function renderCatalog(items) {
       const box = document.getElementById("catalogList");
       if (!items.length) {
