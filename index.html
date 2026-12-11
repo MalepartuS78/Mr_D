@@ -534,15 +534,15 @@
 
     // Переключатель тем «Миллиметровка (День) ↔ Синька (Ночь)»
     function applyTheme(theme) {
-      const isBlueprint = theme === "blueprint";
-      document.documentElement.setAttribute("data-theme", isBlueprint ? "blueprint" : "millimeter");
-      localStorage.setItem("detalkin_theme", isBlueprint ? "blueprint" : "millimeter");
+  const isBlueprint = theme === "blueprint";
+  document.documentElement.setAttribute("data-theme", isBlueprint ? "blueprint" : "millimeter");
+  localStorage.setItem("detalkin_theme", isBlueprint ? "blueprint" : "millimeter");
 
-      document.getElementById("themeIcon").textContent = isBlueprint ? "☀️" : "📐";
-      document.getElementById("themeLabel").textContent = isBlueprint ? "БУМАГА" : "СИНЬКА";
-      document.getElementById("stampTheme").textContent = isBlueprint ? "СИНЬКА (НОЧЬ)" : "МИЛЛИМЕТРОВКА";
-      document.getElementById("metaThemeColor").setAttribute("content", isBlueprint ? "#09192e" : "#f4efe6");
-    }
+  document.getElementById("themeIcon").textContent = isBlueprint ? "☀️" : "🌙";
+  document.getElementById("themeLabel").textContent = isBlueprint ? "СВЕТЛО" : "ТЕМНО";
+  document.getElementById("stampTheme").textContent = isBlueprint ? "ТЕМНО" : "СВЕТЛО";
+  document.getElementById("metaThemeColor").setAttribute("content", isBlueprint ? "#09192e" : "#f4efe6");
+}
 
     function toggleTheme() {
       const current = document.documentElement.getAttribute("data-theme");
