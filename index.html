@@ -1,76 +1,381 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="millimeter">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mr. Деталькин — Запчасти и Ремонт</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#2563eb">
-  <link rel="apple-touch-icon" href="icon.svg">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mr. Деталькин — Спецификация ремонта и запчастей</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" id="metaThemeColor" content="#f4efe6" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <style>
-    body { -webkit-tap-highlight-color: transparent; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
+    /* =====================================================================
+       ТЕМА 1: МИЛЛИМЕТРОВКА (ДЕНЬ) — тёплая бумага, графит, кобальт и медь
+       ТЕМА 2: СИНЬКА (НОЧЬ) — светокопия / blueprint, циан и янтарь
+       ===================================================================== */
+    :root,
+    [data-theme="millimeter"] {
+      --bg-base: #f4efe6;
+      --grid-minor: rgba(30, 58, 95, 0.08);
+      --grid-major: rgba(30, 58, 95, 0.19);
+      --surface: rgba(255, 252, 246, 0.92);
+      --surface-alt: rgba(236, 229, 216, 0.72);
+      --ink: #161b22;
+      --ink-muted: #4b5563;
+      --line: #1e3a5f;
+      --line-soft: rgba(30, 58, 95, 0.28);
+      --accent: #c2410c;       /* чертёжный оранжево-медный */
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(194, 65, 12, 0.11);
+      --secondary: #1d4ed8;     /* технический синий */
+      --ok: #15803d;
+      --warn: #b45309;
+      --shadow: 4px 4px 0px rgba(30, 58, 95, 0.16);
+    }
+
+    [data-theme="blueprint"] {
+      --bg-base: #09192e;
+      --grid-minor: rgba(125, 211, 252, 0.07);
+      --grid-major: rgba(125, 211, 252, 0.17);
+      --surface: rgba(13, 33, 61, 0.92);
+      --surface-alt: rgba(18, 45, 82, 0.78);
+      --ink: #e6f1ff;
+      --ink-muted: #93b4d8;
+      --line: #7dd3fc;
+      --line-soft: rgba(125, 211, 252, 0.32);
+      --accent: #fb923c;       /* янтарная выноска на синьке */
+      --accent-ink: #081322;
+      --accent-soft: rgba(251, 146, 60, 0.15);
+      --secondary: #38bdf8;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --shadow: 4px 4px 0px rgba(2, 10, 22, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding-bottom: 84px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Чертёжные элементы: рамки, выносные и размерные линии */
+    .draft-box {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+    }
+
+    .draft-box-soft {
+      background: var(--surface-alt);
+      border: 1px dashed var(--line);
+    }
+
+    /* Уголки-метроки (crop/registration marks) */
+    .reg-marks::before,
+    .reg-marks::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .reg-marks::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2.5px solid var(--accent);
+      border-left: 2.5px solid var(--accent);
+    }
+    .reg-marks::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2.5px solid var(--accent);
+      border-right: 2.5px solid var(--accent);
+    }
+
+    /* Размерная линия сверху/снизу заголовка */
+    .dim-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .dim-line::before,
+    .dim-line::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--line-soft);
+      position: relative;
+    }
+
+    /* Выносной бейдж [01] */
+    .callout-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Шапка */
+    header.draft-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 2px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 1.5px solid var(--line);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-accent:active {
+      transform: translate(1px, 1px);
+    }
+    .btn-accent:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-outline:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--bg-base);
+      border: 1.5px solid var(--line-soft);
+      outline: none;
+    }
+    .field-input:focus {
+      border-color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Нижняя панель навигации в стиле прибора */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 2px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .bottom-nav-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-item {
+      padding: 8px 4px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--line-soft);
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .nav-item:last-child { border-right: none; }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 3px 0 var(--accent);
+    }
+
+    /* ЕСКД-подобный штамп внизу */
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      border: 1.5px solid var(--line);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      background: var(--surface);
+    }
+    .stamp-cell {
+      padding: 6px 8px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .stamp-cell:nth-child(2n) { border-right: none; }
+    .stamp-cell:nth-last-child(-n+2) { border-bottom: none; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 pb-20 font-sans select-none">
+<body>
 
-  <!-- Шапка -->
-  <header class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-10 flex justify-between items-center">
-    <div>
-      <h1 class="text-lg font-bold tracking-wide">⚙️ Mr. Деталькин</h1>
-      <p class="text-xs text-blue-100">Ремонт техники и магазин запчастей</p>
-    </div>
-    <a href="tel:+79000000000" class="bg-blue-500 hover:bg-blue-400 px-3 py-1.5 rounded-lg text-xs font-medium shadow">
-      📞 Позвонить
-    </a>
-  </header>
-
-  <main class="max-w-md mx-auto p-4">
-
-    <!-- ВКЛАДКА 1: СТАТУС РЕМОНТА И ДОПРОДАЖИ -->
-    <section id="tab-status" class="tab-content active space-y-4">
-      <div class="bg-white p-4 rounded-xl shadow-sm">
-        <h2 class="text-base font-bold mb-1">Проверить статус ремонта</h2>
-        <p class="text-xs text-slate-500 mb-3">Введите номер квитанции (для демо введите <b>1045</b> или <b>1046</b>)</p>
-        <div class="flex gap-2">
-          <input id="orderInput" type="number" placeholder="Например: 1045" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
-          <button onclick="checkStatus()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium active:bg-blue-700">Найти</button>
+  <!-- ВЕРХНЯЯ ЧЕРТЁЖНАЯ ШАПКА + ПЕРЕКЛЮЧАТЕЛЬ МИЛЛИМЕТРОВКА / СИНЬКА -->
+  <header class="draft-header">
+    <div class="container" style="padding-top: 10px; padding-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+        <img src="icon.svg" alt="Mr. Деталькин" style="width: 38px; height: 38px; border: 1.5px solid var(--line); flex-shrink: 0;" />
+        <div style="min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-weight: 700; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              Mr. Деталькин
+            </span>
+            <span class="mono" style="font-size: 10px; color: var(--accent); font-weight: 700;">[MGN-74]</span>
+          </div>
+          <div class="mono" style="font-size: 10px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            РЕМОНТ БЫТОВОЙ ТЕХНИКИ · ЗАПЧАСТИ
+          </div>
         </div>
       </div>
 
-      <!-- Результат поиска статуса -->
-      <div id="statusResult" class="hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-600">
-          <div class="flex justify-between items-start">
+      <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+        <!-- Переключатель Миллиметровка <-> Синька -->
+        <button id="themeToggle" onclick="toggleTheme()" class="btn-outline" style="padding: 6px 8px; font-size: 10px;" title="Переключить чертёж: Миллиметровка / Синька">
+          <span id="themeIcon">📐</span>
+          <span id="themeLabel">СИНЬКА</span>
+        </button>
+
+        <a href="tel:+79090999345" class="btn-accent" style="padding: 6px 10px; font-size: 11px; text-decoration: none;">
+          ☎ ЗВОНОК
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="display: flex; flex-direction: column; gap: 16px;">
+
+    <!-- ВКЛАДКА 1: СТАТУС РЕМОНТА -->
+    <section id="tab-status" class="tab-panel active">
+      <div class="dim-line" style="margin-bottom: 10px;">
+        <span>ЛИСТ 01 · КОНТРОЛЬ СОСТОЯНИЯ УЗЛА</span>
+      </div>
+
+      <div class="draft-box reg-marks" style="padding: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span class="callout-tag">ВЫНОСКА 1.1</span>
+          <span class="mono" style="font-size: 10px; color: var(--ink-muted);">КВИТАНЦИЯ №</span>
+        </div>
+        <h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 700;">Проверка статуса ремонта</h2>
+        <p style="margin: 0 0 12px; font-size: 12px; color: var(--ink-muted);">
+          Введите номер квитанции из мастерской (демо-образцы: <b class="mono">1045</b>, <b class="mono">1046</b>).
+        </p>
+
+        <div style="display: flex; gap: 8px;">
+          <input id="orderInput" type="number" placeholder="№ квитанции, напр. 1045" class="field-input mono" />
+          <button onclick="checkStatus()" class="btn-accent" style="padding: 0 16px; font-size: 12px; white-space: nowrap;">
+            НАЙТИ
+          </button>
+        </div>
+      </div>
+
+      <!-- Результат поиска -->
+      <div id="statusResult" style="display: none; margin-top: 14px;" class="draft-box reg-marks">
+        <div style="padding: 14px; border-bottom: 1px dashed var(--line-soft);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
             <div>
-              <span id="resOrderId" class="text-xs text-slate-400">Заказ #1045</span>
-              <h3 id="resDevice" class="font-bold text-base mt-0.5">Стиральная машина LG</h3>
+              <div id="resOrderId" class="mono" style="font-size: 11px; color: var(--ink-muted);">КВИТАНЦИЯ #1045</div>
+              <h3 id="resDevice" style="margin: 3px 0 0; font-size: 16px; font-weight: 700;">Стиральная машина LG F1096</h3>
             </div>
-            <span id="resBadge" class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-full">Ждем запчасть</span>
+            <span id="resBadge" class="callout-tag" style="white-space: nowrap;">ЖДЁМ ЗАПЧАСТЬ</span>
           </div>
-          
-          <!-- Прогресс-бар -->
-          <div class="w-full bg-slate-200 h-2 rounded-full mt-4 overflow-hidden">
-            <div id="resProgress" class="bg-blue-600 h-full transition-all duration-500" style="width: 60%"></div>
+
+          <!-- Шкала готовности -->
+          <div style="margin-top: 14px;">
+            <div style="display: flex; justify-content: space-between; font-size: 10px;" class="mono">
+              <span>ДИАГНОСТИКА</span>
+              <span id="resPercent">50%</span>
+              <span>ГОТОВО</span>
+            </div>
+            <div style="height: 8px; background: var(--surface-alt); border: 1px solid var(--line); margin-top: 4px; overflow: hidden;">
+              <div id="resProgress" style="height: 100%; width: 50%; background: var(--accent); transition: width 0.4s ease;"></div>
+            </div>
           </div>
-          
-          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-sm">
-            <span class="text-slate-500">Предварительная сумма:</span>
-            <span id="resPrice" class="font-bold text-base">3 500 ₽</span>
+
+          <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+            <span style="color: var(--ink-muted);">Предварительная смета:</span>
+            <strong id="resPrice" class="mono" style="font-size: 15px;">3 800 ₽</strong>
           </div>
         </div>
 
-        <!-- Блок Up-sell / Cross-sell (Повышение среднего чека) -->
-        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-100">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-100 px-2 py-0.5 rounded">Рекомендация мастера</span>
-          <h4 class="font-bold text-sm mt-2">Продлите жизнь вашей технике!</h4>
-          <p id="resUpsellText" class="text-xs text-slate-600 mt-1">Пока техника разобрана, рекомендуем добавить профессиональное средство от накипи и чистку ТЭНа со скидкой 20%.</p>
-          <div class="mt-3 flex justify-between items-center">
-            <span id="resUpsellPrice" class="font-bold text-sm text-blue-900">+ 450 ₽ к заказу</span>
-            <button onclick="addUpsell()" id="upsellBtn" class="bg-blue-600 text-white text-xs px-3 py-2 rounded-lg font-medium shadow-sm active:scale-95 transition">
-              + Добавить к ремонту
+        <!-- Рекомендация мастера / допродажа -->
+        <div style="padding: 14px; background: var(--accent-soft);">
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+            <span class="callout-tag">ДОП. ПОЗИЦИЯ</span>
+            <span class="mono" style="font-size: 10px; color: var(--ink-muted);">ПОКА АППАРАТ РАЗОБРАН</span>
+          </div>
+          <p id="resUpsellText" style="margin: 0 0 10px; font-size: 12px; line-height: 1.45;">
+            Средство для первого пуска и очистки барабана со скидкой при ремонте.
+          </p>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span id="resUpsellPrice" class="mono" style="font-weight: 700; font-size: 13px;">+ 350 ₽ к смете</span>
+            <button id="upsellBtn" onclick="addUpsell()" class="btn-accent" style="padding: 8px 12px; font-size: 11px;">
+              + ВКЛЮЧИТЬ В ЗАКАЗ
             </button>
           </div>
         </div>
@@ -78,210 +383,356 @@
     </section>
 
     <!-- ВКЛАДКА 2: ПОДБОР ПО ФОТО ШИЛЬДИКА -->
-    <section id="tab-photo" class="tab-content space-y-4">
-      <div class="bg-white p-4 rounded-xl shadow-sm">
-        <h2 class="text-base font-bold mb-1">Подбор запчасти или оценка по фото</h2>
-        <p class="text-xs text-slate-500 mb-4">Сфотографируйте заводскую наклейку (шильдик) на технике или сломанную деталь. Мы сами найдем нужную запчасть на складе!</p>
+    <section id="tab-photo" class="tab-panel">
+      <div class="dim-line" style="margin-bottom: 10px;">
+        <span>ЛИСТ 02 · ИДЕНТИФИКАЦИЯ ПО ШИЛЬДИКУ</span>
+      </div>
 
-        <form id="photoForm" onsubmit="submitRequest(event)" class="space-y-3">
-          <!-- Кнопка камеры -->
-          <label class="flex flex-col items-center justify-center border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-5 cursor-pointer hover:bg-blue-50 transition">
-            <span class="text-3xl mb-1">📸</span>
-            <span id="photoLabel" class="text-sm font-medium text-blue-600 text-center">Нажмите, чтобы сделать фото<br><span class="text-xs text-slate-400 font-normal">или выбрать из галереи</span></span>
-            <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="previewImage(event)">
-            <img id="photoPreview" class="hidden mt-3 max-h-40 rounded-lg shadow-sm" />
+      <div class="draft-box reg-marks" style="padding: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span class="callout-tag">ВЫНОСКА 2.1</span>
+          <span class="mono" style="font-size: 10px; color: var(--ink-muted);">MODEL / S/N</span>
+        </div>
+        <h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 700;">Подбор запчасти или оценка по фото</h2>
+        <p style="margin: 0 0 14px; font-size: 12px; color: var(--ink-muted); line-height: 1.45;">
+          Снимите заводскую табличку (шильдик) с моделью и серийным номером или неисправный узел. Подберём деталь по артикулу или оценим ремонт.
+        </p>
+
+        <form id="photoForm" onsubmit="submitRequest(event)" style="display: flex; flex-direction: column; gap: 10px;">
+          <label class="draft-box-soft" style="padding: 16px; text-align: center; cursor: pointer; display: block;">
+            <div class="mono" style="font-size: 11px; font-weight: 700; color: var(--accent);">[ + ФОТО ШИЛЬДИКА / ДЕТАЛИ ]</div>
+            <div id="photoLabel" style="font-size: 12px; color: var(--ink-muted); margin-top: 4px;">
+              Нажмите для съёмки на камеру или выбора файла
+            </div>
+            <input type="file" id="photoInput" accept="image/*" capture="environment" style="display: none;" onchange="previewImage(event)" />
+            <img id="photoPreview" alt="Превью шильдика" style="display: none; max-height: 160px; max-width: 100%; margin: 10px auto 0; border: 1px solid var(--line);" />
           </label>
 
-          <input type="text" id="reqName" required placeholder="Ваше имя" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm">
-          <input type="tel" id="reqPhone" required placeholder="Телефон для связи" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm">
-          <textarea id="reqComment" rows="2" placeholder="Что сломалось или какая деталь нужна?" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+          <input type="text" id="reqName" required placeholder="Ваше имя" class="field-input" />
+          <input type="tel" id="reqPhone" required placeholder="Телефон (например, +7 909...)" class="field-input mono" />
+          <textarea id="reqComment" rows="2" placeholder="Модель техники или симптомы неисправности..." class="field-input"></textarea>
 
-          <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-3 rounded-xl font-medium text-sm shadow-md active:bg-blue-700">
-            Узнать цену и наличие
+          <button type="submit" id="submitBtn" class="btn-accent" style="padding: 12px; font-size: 12px;">
+            ОТПРАВИТЬ НА ПРОВЕРКУ
           </button>
         </form>
       </div>
     </section>
 
-    <!-- ВКЛАДКА 3: КАТАЛОГ ЗАПЧАСТЕЙ -->
-    <section id="tab-catalog" class="tab-content space-y-3">
-      <div class="sticky top-16 z-10 bg-slate-100 pt-1 pb-2">
-        <input type="text" id="searchInput" oninput="filterCatalog()" placeholder="🔍 Поиск: ТЭН, насос, фильтр, ремень..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm shadow-sm focus:outline-none focus:border-blue-500">
+    <!-- ВКЛАДКА 3: МАГАЗИН ЗАПЧАСТЕЙ -->
+    <section id="tab-catalog" class="tab-panel">
+      <div class="dim-line" style="margin-bottom: 10px;">
+        <span>ЛИСТ 03 · НОМЕНКЛАТУРА ЗАПЧАСТЕЙ</span>
       </div>
 
-      <div id="catalogList" class="space-y-2.5">
-        <!-- Карточки товаров рендерятся через JS -->
+      <div class="draft-box" style="padding: 10px; margin-bottom: 12px;">
+        <input type="text" id="searchInput" oninput="filterCatalog()" placeholder="Поиск по узлу/модели: ТЭН, помпа, термостат..." class="field-input mono" style="font-size: 12px;" />
+      </div>
+
+      <div id="catalogList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </section>
+
+    <!-- ВКЛАДКА 4: АДРЕС, ГРАФИК И СВЯЗЬ (ИЗ КАРТОЧКИ 2ГИС) -->
+    <section id="tab-info" class="tab-panel">
+      <div class="dim-line" style="margin-bottom: 10px;">
+        <span>ЛИСТ 04 · ПАСПОРТ МАСТЕРСКОЙ</span>
+      </div>
+
+      <div class="draft-box reg-marks" style="padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <span class="callout-tag">АДРЕС И ВХОД</span>
+          <h2 style="margin: 8px 0 2px; font-size: 16px; font-weight: 700;">Улица Завенягина, 9</h2>
+          <p class="mono" style="margin: 0; font-size: 11px; color: var(--ink-muted); line-height: 1.5;">
+            131-й м-н, Орджоникидзевский район<br />
+            Магнитогорск, Челябинская область, 455049
+          </p>
+          <div style="display: flex; gap: 8px; margin-top: 10px;">
+            <a href="https://go.2gis.com/Di9xW" target="_blank" rel="noopener" class="btn-accent" style="padding: 8px 12px; font-size: 11px; text-decoration: none; flex: 1; text-align: center;">
+              МАРШРУТ В 2ГИС
+            </a>
+            <button onclick="copyAddress()" class="btn-outline" style="padding: 8px 12px; font-size: 11px;">
+              КОПИРОВАТЬ
+            </button>
+          </div>
+        </div>
+
+        <div class="draft-box-soft" style="padding: 12px;">
+          <div class="mono" style="font-size: 10px; font-weight: 700; color: var(--accent); margin-bottom: 6px;">ГРАФИК РАБОТЫ</div>
+          <div class="mono" style="font-size: 12px; display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <span>Пн — Пт</span>
+            <strong>10:00 — 19:00</strong>
+          </div>
+          <div class="mono" style="font-size: 12px; display: flex; justify-content: space-between;">
+            <span>Сб — Вс</span>
+            <strong>10:00 — 17:00</strong>
+          </div>
+        </div>
+
+        <div>
+          <div class="mono" style="font-size: 10px; font-weight: 700; color: var(--ink-muted); margin-bottom: 8px;">СВЯЗЬ И КАНАЛЫ</div>
+          <a href="tel:+79090999345" class="btn-outline" style="width: 100%; padding: 10px; font-size: 13px; margin-bottom: 8px;">
+            +7-909-099-93-45
+          </a>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <a href="https://t.me/+79090999345" target="_blank" rel="noopener" class="btn-outline" style="padding: 8px; font-size: 11px;">Telegram</a>
+            <a href="https://wa.me/79090999345" target="_blank" rel="noopener" class="btn-outline" style="padding: 8px; font-size: 11px;">WhatsApp</a>
+            <a href="https://go.2gis.com/Di9xW" target="_blank" rel="noopener" class="btn-outline" style="padding: 8px; font-size: 11px;">ВКонтакте</a>
+            <a href="https://go.2gis.com/Di9xW" target="_blank" rel="noopener" class="btn-outline" style="padding: 8px; font-size: 11px;">Max / 2ГИС</a>
+          </div>
+        </div>
       </div>
     </section>
 
+    <!-- ОСНОВНАЯ НАДПИСЬ / ШТАМП ВНИЗУ СТРАНИЦЫ -->
+    <footer style="margin-top: 6px;">
+      <div class="stamp-grid">
+        <div class="stamp-cell">
+          <div style="color: var(--ink-muted);">ШИФР ДОКУМЕНТА</div>
+          <strong style="font-size: 11px;">МД-PWA-01.2026</strong>
+        </div>
+        <div class="stamp-cell">
+          <div style="color: var(--ink-muted);">ГОРОД</div>
+          <strong style="font-size: 11px;">МАГНИТОГОРСК</strong>
+        </div>
+        <div class="stamp-cell">
+          <div style="color: var(--ink-muted);">НАИМЕНОВАНИЕ</div>
+          <strong style="font-size: 11px;">MR. ДЕТАЛЬКИН</strong>
+        </div>
+        <div class="stamp-cell">
+          <div style="color: var(--ink-muted);">РЕЖИМ ЧЕРТЕЖА</div>
+          <strong id="stampTheme" style="font-size: 11px;">МИЛЛИМЕТРОВКА</strong>
+        </div>
+      </div>
+    </footer>
   </main>
 
-  <!-- Нижняя навигация (как в нативном приложении) -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-20 max-w-md mx-auto">
-    <button onclick="switchTab('status', this)" class="nav-btn text-blue-600 flex flex-col items-center text-xs font-medium">
-      <span class="text-lg">🛠️</span>
-      <span>Статус</span>
-    </button>
-    <button onclick="switchTab('photo', this)" class="nav-btn text-slate-400 flex flex-col items-center text-xs font-medium">
-      <span class="text-lg">📸</span>
-      <span>Подобрать по фото</span>
-    </button>
-    <button onclick="switchTab('catalog', this)" class="nav-btn text-slate-400 flex flex-col items-center text-xs font-medium">
-      <span class="text-lg">🛒</span>
-      <span>Магазин</span>
-    </button>
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" onclick="switchTab('status', this)">
+        <span class="mono">[01]</span>
+        <span>СТАТУС</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('photo', this)">
+        <span class="mono">[02]</span>
+        <span>ПО ФОТО</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('catalog', this)">
+        <span class="mono">[03]</span>
+        <span>ДЕТАЛИ</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('info', this)">
+        <span class="mono">[04]</span>
+        <span>АДРЕС</span>
+      </button>
+    </div>
   </nav>
 
   <script>
-    // =========================================================================
-    // НАСТРОЙКИ: Вставьте сюда URL вашего Google Apps Script после развертывания
-    // Пока поле пустое — приложение работает в ДЕМО-РЕЖИМЕ для презентации
-    // =========================================================================
-    const GOOGLE_SCRIPT_URL = ""; 
+    // Вставьте сюда URL развёрнутого веб-приложения Google Apps Script
+    const GOOGLE_SCRIPT_URL = "";
 
-    // Демо-база ремонтов
-    const demoRepairs = {
-      "1045": { device: "Стиральная машина LG F1096", status: "Ждем запчасть (Подшипник)", progress: 50, price: "3 800 ₽", upsell: "Средство для первого пуска и очистки барабана", upsellPrice: 350 },
-      "1046": { device: "Холодильник Bosch Serie 4", status: "Готово к выдаче!", progress: 100, price: "4 500 ₽", upsell: "Поглотитель запахов для холодильника (Япония)", upsellPrice: 490 }
-    };
+    // Переключатель тем «Миллиметровка (День) ↔ Синька (Ночь)»
+    function applyTheme(theme) {
+      const isBlueprint = theme === "blueprint";
+      document.documentElement.setAttribute("data-theme", isBlueprint ? "blueprint" : "millimeter");
+      localStorage.setItem("detalkin_theme", isBlueprint ? "blueprint" : "millimeter");
 
-    // Демо-база каталога запчастей
-    let catalogData = [
-      { id: 1, name: "ТЭН для стиральной машины 1900W (Италия)", category: "Стиральные машины", price: "950 ₽", stock: "В наличии (12 шт.)" },
-      { id: 2, name: "Сливной насос (помпа) Askoll 40W универсальный", category: "Стиральные машины", price: "1 100 ₽", stock: "В наличии (8 шт.)" },
-      { id: 3, name: "Антинакипин профессиональный (250 г)", category: "Уход и химия", price: "350 ₽", stock: "В наличии" },
-      { id: 4, name: "HEPA-фильтр для пылесосов Samsung / Philips", category: "Пылесосы", price: "490 ₽", stock: "В наличии (5 шт.)" },
-      { id: 5, name: "Термостат К-59 для холодильника Ranco", category: "Холодильники", price: "890 ₽", stock: "Под заказ (1-2 дня)" }
-    ];
-
-    // Переключение вкладок
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-' + tabId).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(el => {
-        el.classList.remove('text-blue-600');
-        el.classList.add('text-slate-400');
-      });
-      btn.classList.remove('text-slate-400');
-      btn.classList.add('text-blue-600');
+      document.getElementById("themeIcon").textContent = isBlueprint ? "☀️" : "📐";
+      document.getElementById("themeLabel").textContent = isBlueprint ? "БУМАГА" : "СИНЬКА";
+      document.getElementById("stampTheme").textContent = isBlueprint ? "СИНЬКА (НОЧЬ)" : "МИЛЛИМЕТРОВКА";
+      document.getElementById("metaThemeColor").setAttribute("content", isBlueprint ? "#09192e" : "#f4efe6");
     }
 
-    // 1. Проверка статуса ремонта
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "blueprint" ? "millimeter" : "blueprint");
+    }
+
+    (function initTheme() {
+      const saved = localStorage.getItem("detalkin_theme") || "millimeter";
+      applyTheme(saved);
+    })();
+
+    // Демо-база статусов
+    const demoRepairs = {
+      "1045": {
+        device: "Стиральная машина LG F1096",
+        status: "ЖДЁМ ЗАПЧАСТЬ",
+        progress: 50,
+        price: "3 800 ₽",
+        upsell: "Средство для первого пуска и очистки барабана (со скидкой при ремонте).",
+        upsellPrice: 350
+      },
+      "1046": {
+        device: "Холодильник Bosch Serie 4",
+        status: "ГОТОВО К ВЫДАЧЕ",
+        progress: 100,
+        price: "4 500 ₽",
+        upsell: "Поглотитель запахов для холодильной камеры.",
+        upsellPrice: 490
+      }
+    };
+
+    // Демо-каталог
+    const catalogData = [
+      { id: 1, code: "ART-1900", name: "ТЭН для стиральной машины 1900W", category: "СТИРАЛЬНЫЕ МАШИНЫ", price: "950 ₽", stock: "В НАЛИЧИИ · 12 ШТ." },
+      { id: 2, code: "ART-PMP40", name: "Сливной насос (помпа) 40W универсальный", category: "СТИРАЛЬНЫЕ МАШИНЫ", price: "1 100 ₽", stock: "В НАЛИЧИИ · 8 ШТ." },
+      { id: 3, code: "ART-CLN250", name: "Антинакипин профессиональный (250 г)", category: "УХОД И ХИМИЯ", price: "350 ₽", stock: "В НАЛИЧИИ" },
+      { id: 4, code: "ART-FLTR04", name: "HEPA-фильтр для пылесоса", category: "ПЫЛЕСОСЫ", price: "490 ₽", stock: "В НАЛИЧИИ · 5 ШТ." },
+      { id: 5, code: "ART-TRM59", name: "Термостат холодильника К-59", category: "ХОЛОДИЛЬНИКИ", price: "890 ₽", stock: "ПОД ЗАКАЗ · 1–2 ДНЯ" }
+    ];
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     async function checkStatus() {
-      const id = document.getElementById('orderInput').value.trim();
-      if (!id) return alert("Введите номер заказа (для теста: 1045 или 1046)");
+      const id = document.getElementById("orderInput").value.trim();
+      if (!id) {
+        alert("Введите номер квитанции (для теста: 1045 или 1046).");
+        return;
+      }
 
       let data = null;
       if (GOOGLE_SCRIPT_URL) {
-        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getStatus&id=${id}`);
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getStatus&id=${encodeURIComponent(id)}`);
         data = await res.json();
       } else {
         data = demoRepairs[id] ? { found: true, ...demoRepairs[id] } : { found: false };
       }
 
-      if (!data.found) return alert("Заказ не найден. Попробуйте демо-номера 1045 или 1046.");
+      if (!data.found) {
+        alert("Квитанция не найдена. Попробуйте 1045 или 1046.");
+        return;
+      }
 
-      document.getElementById('resOrderId').innerText = `Квитанция #${id}`;
-      document.getElementById('resDevice').innerText = data.device;
-      document.getElementById('resBadge').innerText = data.status;
-      document.getElementById('resProgress').style.width = (data.progress || 70) + '%';
-      document.getElementById('resPrice').innerText = data.price;
-      document.getElementById('resUpsellText').innerText = data.upsell || "Добавьте средство для профилактики со скидкой 15%";
-      document.getElementById('resUpsellPrice').innerText = `+ ${data.upsellPrice || 350} ₽ к заказу`;
-      
-      const btn = document.getElementById('upsellBtn');
-      btn.innerText = "+ Добавить к ремонту";
+      const pct = Number(data.progress || 65);
+      document.getElementById("resOrderId").textContent = `КВИТАНЦИЯ #${id}`;
+      document.getElementById("resDevice").textContent = data.device;
+      document.getElementById("resBadge").textContent = data.status;
+      document.getElementById("resPercent").textContent = `${pct}%`;
+      document.getElementById("resProgress").style.width = `${pct}%`;
+      document.getElementById("resPrice").textContent = data.price;
+      document.getElementById("resUpsellText").textContent = data.upsell || "Рекомендация мастера по обслуживанию узла.";
+      document.getElementById("resUpsellPrice").textContent = `+ ${data.upsellPrice || 350} ₽ к смете`;
+
+      const btn = document.getElementById("upsellBtn");
+      btn.textContent = "+ ВКЛЮЧИТЬ В ЗАКАЗ";
       btn.disabled = false;
-      btn.className = "bg-blue-600 text-white text-xs px-3 py-2 rounded-lg font-medium shadow-sm";
 
-      document.getElementById('statusResult').classList.remove('hidden');
+      document.getElementById("statusResult").style.display = "block";
     }
 
-    // Допродажа в 1 клик
     function addUpsell() {
-      const btn = document.getElementById('upsellBtn');
-      btn.innerText = "✓ Добавлено к заказу!";
-      btn.className = "bg-emerald-600 text-white text-xs px-3 py-2 rounded-lg font-medium";
+      const btn = document.getElementById("upsellBtn");
+      btn.textContent = "✓ ДОБАВЛЕНО";
       btn.disabled = true;
     }
 
-    // 2. Превью и отправка фото шильдика
     let base64Image = "";
     function previewImage(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        const img = document.getElementById('photoPreview');
+        const img = document.getElementById("photoPreview");
         img.src = e.target.result;
-        img.classList.remove('hidden');
-        document.getElementById('photoLabel').innerText = "Фото прикреплено (нажмите, чтобы заменить)";
-        base64Image = e.target.result.split(',')[1];
+        img.style.display = "block";
+        document.getElementById("photoLabel").textContent = "Файл прикреплён (нажмите, чтобы заменить)";
+        base64Image = e.target.result.split(",")[1] || "";
       };
       reader.readAsDataURL(file);
     }
 
     async function submitRequest(e) {
       e.preventDefault();
-      const btn = document.getElementById('submitBtn');
-      btn.innerText = "Отправка...";
+      const btn = document.getElementById("submitBtn");
+      btn.textContent = "ОТПРАВКА...";
       btn.disabled = true;
 
       const payload = {
-        name: document.getElementById('reqName').value,
-        phone: document.getElementById('reqPhone').value,
-        comment: document.getElementById('reqComment').value,
+        action: "createRequest",
+        name: document.getElementById("reqName").value.trim(),
+        phone: document.getElementById("reqPhone").value.trim(),
+        comment: document.getElementById("reqComment").value.trim(),
         imageBase64: base64Image,
         mimeType: "image/jpeg"
       };
 
-      if (GOOGLE_SCRIPT_URL) {
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-      } else {
-        await new Promise(r => setTimeout(r, 800)); // Имитация загрузки для демо
+      try {
+        if (GOOGLE_SCRIPT_URL) {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          await new Promise(r => setTimeout(r, 600));
+        }
+        alert("Заявка передана в мастерскую «Mr. Деталькин». Свяжемся с вами по указанному телефону.");
+        document.getElementById("photoForm").reset();
+        document.getElementById("photoPreview").style.display = "none";
+        document.getElementById("photoLabel").textContent = "Нажмите для съёмки на камеру или выбора файла";
+        base64Image = "";
+      } finally {
+        btn.textContent = "ОТПРАВИТЬ НА ПРОВЕРКУ";
+        btn.disabled = false;
       }
-
-      alert("✅ Заявка отправлена! Мастер проверит деталь по базе и перезвонит вам в течение 10 минут.");
-      document.getElementById('photoForm').reset();
-      document.getElementById('photoPreview').classList.add('hidden');
-      btn.innerText = "Узнать цену и наличие";
-      btn.disabled = false;
     }
 
-    // 3. Рендер и поиск по каталогу
     function renderCatalog(items) {
-      const container = document.getElementById('catalogList');
-      container.innerHTML = items.map(item => `
-        <div class="bg-white p-3.5 rounded-xl shadow-sm flex justify-between items-center gap-3">
-          <div>
-            <span class="text-[10px] text-slate-400 uppercase font-semibold">${item.category}</span>
-            <h3 class="text-sm font-semibold leading-snug mt-0.5">${item.name}</h3>
-            <span class="text-xs text-emerald-600 font-medium">${item.stock}</span>
+      const box = document.getElementById("catalogList");
+      if (!items.length) {
+        box.innerHTML = `<div class="draft-box" style="padding: 16px; text-align: center;" class="mono">ПОЗИЦИИ НЕ НАЙДЕНЫ</div>`;
+        return;
+      }
+      box.innerHTML = items.map(item => `
+        <div class="draft-box" style="padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+          <div style="min-width: 0;">
+            <div class="mono" style="font-size: 10px; color: var(--accent); font-weight: 700;">
+              ${item.category} · ${item.code}
+            </div>
+            <div style="font-size: 14px; font-weight: 600; margin: 2px 0;">${item.name}</div>
+            <div class="mono" style="font-size: 10px; color: var(--ok);">${item.stock}</div>
           </div>
-          <div class="text-right shrink-0">
-            <div class="font-bold text-sm mb-1.5">${item.price}</div>
-            <button onclick="alert('Товар «${item.name}» забронирован за вами в магазине на 24 часа!')" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-600 hover:text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">
-              Бронь
+          <div style="text-align: right; flex-shrink: 0;">
+            <div class="mono" style="font-weight: 700; font-size: 14px; margin-bottom: 6px;">${item.price}</div>
+            <button onclick="reserveItem('${item.code}', '${item.name.replace(/'/g, "\\'")}')" class="btn-outline" style="padding: 5px 10px; font-size: 10px;">
+              БРОНЬ
             </button>
           </div>
         </div>
-      `).join('');
+      `).join("");
     }
 
     function filterCatalog() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      const filtered = catalogData.filter(i => i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = catalogData.filter(i =>
+        i.name.toLowerCase().includes(q) ||
+        i.category.toLowerCase().includes(q) ||
+        i.code.toLowerCase().includes(q)
+      );
       renderCatalog(filtered);
     }
 
-    // Инициализация каталога и PWA Service Worker
+    function reserveItem(code, name) {
+      alert(`Позиция [${code}] «${name}» отмечена для бронирования в мастерской на ул. Завенягина, 9.`);
+    }
+
+    function copyAddress() {
+      const addr = "ул. Завенягина, 9, Магнитогорск, 455049";
+      navigator.clipboard?.writeText(addr);
+      alert("Адрес скопирован: " + addr);
+    }
+
     renderCatalog(catalogData);
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
     }
   </script>
 </body>

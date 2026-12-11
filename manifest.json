@@ -1,11 +1,12 @@
 {
   "name": "Mr. Деталькин — Ремонт и Запчасти",
-  "short_name": "Mr. Деталькин",
-  "description": "Проверка статуса ремонта, подбор запчастей по фото и каталог деталей",
+  "short_name": "Деталькин",
+  "description": "Инженерный сервис ремонта техники и магазин запчастей · Магнитогорск",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f1f5f9",
-  "theme_color": "#2563eb",
+  "background_color": "#f4efe6",
+  "theme_color": "#0f294a",
   "orientation": "portrait",
   "icons": [
     {
