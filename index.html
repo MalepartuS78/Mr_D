@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>РемСервис — Запчасти и Ремонт</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 pb-20 font-sans select-none">
+
+  <!-- Шапка -->
+  <header class="bg-blue-600 text-white p-4 shadow-md sticky top-0 z-10 flex justify-between items-center">
+    <div>
+      <h1 class="text-lg font-bold tracking-wide">⚙️ РемБытСервис</h1>
+      <p class="text-xs text-blue-100">Ремонт техники и магазин запчастей</p>
+    </div>
+    <a href="tel:+79000000000" class="bg-blue-500 hover:bg-blue-400 px-3 py-1.5 rounded-lg text-xs font-medium shadow">
+      📞 Позвонить
+    </a>
+  </header>
+
+  <main class="max-w-md mx-auto p-4">
+
+    <!-- ВКЛАДКА 1: СТАТУС РЕМОНТА И ДОПРОДАЖИ -->
+    <section id="tab-status" class="tab-content active space-y-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm">
+        <h2 class="text-base font-bold mb-1">Проверить статус ремонта</h2>
+        <p class="text-xs text-slate-500 mb-3">Введите номер квитанции (для демо введите <b>1045</b> или <b>1046</b>)</p>
+        <div class="flex gap-2">
+          <input id="orderInput" type="number" placeholder="Например: 1045" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+          <button onclick="checkStatus()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium active:bg-blue-700">Найти</button>
+        </div>
+      </div>
+
+      <!-- Результат поиска статуса -->
+      <div id="statusResult" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-600">
+          <div class="flex justify-between items-start">
+            <div>
+              <span id="resOrderId" class="text-xs text-slate-400">Заказ #1045</span>
+              <h3 id="resDevice" class="font-bold text-base mt-0.5">Стиральная машина LG</h3>
+            </div>
+            <span id="resBadge" class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded-full">Ждем запчасть</span>
+          </div>
+          
+          <!-- Прогресс-бар -->
+          <div class="w-full bg-slate-200 h-2 rounded-full mt-4 overflow-hidden">
+            <div id="resProgress" class="bg-blue-600 h-full transition-all duration-500" style="width: 60%"></div>
+          </div>
+          
+          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-sm">
+            <span class="text-slate-500">Предварительная сумма:</span>
+            <span id="resPrice" class="font-bold text-base">3 500 ₽</span>
+          </div>
+        </div>
+
+        <!-- Блок Up-sell / Cross-sell (Повышение среднего чека) -->
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-100">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-100 px-2 py-0.5 rounded">Рекомендация мастера</span>
+          <h4 class="font-bold text-sm mt-2">Продлите жизнь вашей технике!</h4>
+          <p id="resUpsellText" class="text-xs text-slate-600 mt-1">Пока техника разобрана, рекомендуем добавить профессиональное средство от накипи и чистку ТЭНа со скидкой 20%.</p>
+          <div class="mt-3 flex justify-between items-center">
+            <span id="resUpsellPrice" class="font-bold text-sm text-blue-900">+ 450 ₽ к заказу</span>
+            <button onclick="addUpsell()" id="upsellBtn" class="bg-blue-600 text-white text-xs px-3 py-2 rounded-lg font-medium shadow-sm active:scale-95 transition">
+              + Добавить к ремонту
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: ПОДБОР ПО ФОТО ШИЛЬДИКА -->
+    <section id="tab-photo" class="tab-content space-y-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm">
+        <h2 class="text-base font-bold mb-1">Подбор запчасти или оценка по фото</h2>
+        <p class="text-xs text-slate-500 mb-4">Сфотографируйте заводскую наклейку (шильдик) на технике или сломанную деталь. Мы сами найдем нужную запчасть на складе!</p>
+
+        <form id="photoForm" onsubmit="submitRequest(event)" class="space-y-3">
+          <!-- Кнопка камеры -->
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-blue-300 bg-blue-50/50 rounded-xl p-5 cursor-pointer hover:bg-blue-50 transition">
+            <span class="text-3xl mb-1">📸</span>
+            <span id="photoLabel" class="text-sm font-medium text-blue-600 text-center">Нажмите, чтобы сделать фото<br><span class="text-xs text-slate-400 font-normal">или выбрать из галереи</span></span>
+            <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden" onchange="previewImage(event)">
+            <img id="photoPreview" class="hidden mt-3 max-h-40 rounded-lg shadow-sm" />
+          </label>
+
+          <input type="text" id="reqName" required placeholder="Ваше имя" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm">
+          <input type="tel" id="reqPhone" required placeholder="Телефон для связи" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm">
+          <textarea id="reqComment" rows="2" placeholder="Что сломалось или какая деталь нужна?" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+
+          <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-3 rounded-xl font-medium text-sm shadow-md active:bg-blue-700">
+            Узнать цену и наличие
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: КАТАЛОГ ЗАПЧАСТЕЙ -->
+    <section id="tab-catalog" class="tab-content space-y-3">
+      <div class="sticky top-16 z-10 bg-slate-100 pt-1 pb-2">
+        <input type="text" id="searchInput" oninput="filterCatalog()" placeholder="🔍 Поиск: ТЭН, насос, фильтр, ремень..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm shadow-sm focus:outline-none focus:border-blue-500">
+      </div>
+
+      <div id="catalogList" class="space-y-2.5">
+        <!-- Карточки товаров рендерятся через JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Нижняя навигация (как в нативном приложении) -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-20 max-w-md mx-auto">
+    <button onclick="switchTab('status', this)" class="nav-btn text-blue-600 flex flex-col items-center text-xs font-medium">
+      <span class="text-lg">🛠️</span>
+      <span>Статус</span>
+    </button>
+    <button onclick="switchTab('photo', this)" class="nav-btn text-slate-400 flex flex-col items-center text-xs font-medium">
+      <span class="text-lg">📸</span>
+      <span>Подобрать по фото</span>
+    </button>
+    <button onclick="switchTab('catalog', this)" class="nav-btn text-slate-400 flex flex-col items-center text-xs font-medium">
+      <span class="text-lg">🛒</span>
+      <span>Магазин</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // НАСТРОЙКИ: Вставьте сюда URL вашего Google Apps Script после развертывания
+    // Пока поле пустое — приложение работает в ДЕМО-РЕЖИМЕ для презентации
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = ""; 
+
+    // Демо-база ремонтов
+    const demoRepairs = {
+      "1045": { device: "Стиральная машина LG F1096", status: "Ждем запчасть (Подшипник)", progress: 50, price: "3 800 ₽", upsell: "Средство для первого пуска и очистки барабана", upsellPrice: 350 },
+      "1046": { device: "Холодильник Bosch Serie 4", status: "Готово к выдаче!", progress: 100, price: "4 500 ₽", upsell: "Поглотитель запахов для холодильника (Япония)", upsellPrice: 490 }
+    };
+
+    // Демо-база каталога запчастей
+    let catalogData = [
+      { id: 1, name: "ТЭН для стиральной машины 1900W (Италия)", category: "Стиральные машины", price: "950 ₽", stock: "В наличии (12 шт.)" },
+      { id: 2, name: "Сливной насос (помпа) Askoll 40W универсальный", category: "Стиральные машины", price: "1 100 ₽", stock: "В наличии (8 шт.)" },
+      { id: 3, name: "Антинакипин профессиональный (250 г)", category: "Уход и химия", price: "350 ₽", stock: "В наличии" },
+      { id: 4, name: "HEPA-фильтр для пылесосов Samsung / Philips", category: "Пылесосы", price: "490 ₽", stock: "В наличии (5 шт.)" },
+      { id: 5, name: "Термостат К-59 для холодильника Ranco", category: "Холодильники", price: "890 ₽", stock: "Под заказ (1-2 дня)" }
+    ];
+
+    // Переключение вкладок
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(el => {
+        el.classList.remove('text-blue-600');
+        el.classList.add('text-slate-400');
+      });
+      btn.classList.remove('text-slate-400');
+      btn.classList.add('text-blue-600');
+    }
+
+    // 1. Проверка статуса ремонта
+    async function checkStatus() {
+      const id = document.getElementById('orderInput').value.trim();
+      if (!id) return alert("Введите номер заказа (для теста: 1045 или 1046)");
+
+      let data = null;
+      if (GOOGLE_SCRIPT_URL) {
+        const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=getStatus&id=${id}`);
+        data = await res.json();
+      } else {
+        data = demoRepairs[id] ? { found: true, ...demoRepairs[id] } : { found: false };
+      }
+
+      if (!data.found) return alert("Заказ не найден. Попробуйте демо-номера 1045 или 1046.");
+
+      document.getElementById('resOrderId').innerText = `Квитанция #${id}`;
+      document.getElementById('resDevice').innerText = data.device;
+      document.getElementById('resBadge').innerText = data.status;
+      document.getElementById('resProgress').style.width = (data.progress || 70) + '%';
+      document.getElementById('resPrice').innerText = data.price;
+      document.getElementById('resUpsellText').innerText = data.upsell || "Добавьте средство для профилактики со скидкой 15%";
+      document.getElementById('resUpsellPrice').innerText = `+ ${data.upsellPrice || 350} ₽ к заказу`;
+      
+      const btn = document.getElementById('upsellBtn');
+      btn.innerText = "+ Добавить к ремонту";
+      btn.disabled = false;
+      btn.className = "bg-blue-600 text-white text-xs px-3 py-2 rounded-lg font-medium shadow-sm";
+
+      document.getElementById('statusResult').classList.remove('hidden');
+    }
+
+    // Допродажа в 1 клик
+    function addUpsell() {
+      const btn = document.getElementById('upsellBtn');
+      btn.innerText = "✓ Добавлено к заказу!";
+      btn.className = "bg-emerald-600 text-white text-xs px-3 py-2 rounded-lg font-medium";
+      btn.disabled = true;
+    }
+
+    // 2. Превью и отправка фото шильдика
+    let base64Image = "";
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.getElementById('photoPreview');
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+        document.getElementById('photoLabel').innerText = "Фото прикреплено (нажмите, чтобы заменить)";
+        base64Image = e.target.result.split(',')[1];
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitRequest(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.innerText = "Отправка...";
+      btn.disabled = true;
+
+      const payload = {
+        name: document.getElementById('reqName').value,
+        phone: document.getElementById('reqPhone').value,
+        comment: document.getElementById('reqComment').value,
+        imageBase64: base64Image,
+        mimeType: "image/jpeg"
+      };
+
+      if (GOOGLE_SCRIPT_URL) {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        await new Promise(r => setTimeout(r, 800)); // Имитация загрузки для демо
+      }
+
+      alert("✅ Заявка отправлена! Мастер проверит деталь по базе и перезвонит вам в течение 10 минут.");
+      document.getElementById('photoForm').reset();
+      document.getElementById('photoPreview').classList.add('hidden');
+      btn.innerText = "Узнать цену и наличие";
+      btn.disabled = false;
+    }
+
+    // 3. Рендер и поиск по каталогу
+    function renderCatalog(items) {
+      const container = document.getElementById('catalogList');
+      container.innerHTML = items.map(item => `
+        <div class="bg-white p-3.5 rounded-xl shadow-sm flex justify-between items-center gap-3">
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase font-semibold">${item.category}</span>
+            <h3 class="text-sm font-semibold leading-snug mt-0.5">${item.name}</h3>
+            <span class="text-xs text-emerald-600 font-medium">${item.stock}</span>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-bold text-sm mb-1.5">${item.price}</div>
+            <button onclick="alert('Товар «${item.name}» забронирован за вами в магазине на 24 часа!')" class="bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-600 hover:text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">
+              Бронь
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterCatalog() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = catalogData.filter(i => i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+      renderCatalog(filtered);
+    }
+
+    // Инициализация каталога и PWA Service Worker
+    renderCatalog(catalogData);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
